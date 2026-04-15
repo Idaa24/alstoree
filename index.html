@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALSTOREE - Auto Like & Follower</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .logo span {
+            color: #ff6b6b;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            transition: 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #ff6b6b;
+        }
+        
+        .btn-login {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+        }
+        
+        .btn-login:hover {
+            background: white;
+            color: #667eea !important;
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        /* Products Section */
+        .products-section {
+            padding: 50px 20px;
+            background: white;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .section-header h2 {
+            font-size: 32px;
+            color: #333;
+        }
+        
+        .section-header p {
+            color: #666;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid #eee;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .product-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .product-price {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .product-price small {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .product-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .badge-populer { background: #ff6b6b; color: white; }
+        .badge-hot { background: #ffa502; color: white; }
+        .badge-best { background: #1e90ff; color: white; }
+        .badge-new { background: #2ed573; color: white; }
+        .badge-promo { background: #ff4757; color: white; }
+        
+        /* Order Form */
+        .order-section {
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .order-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .order-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102,126,234,0.3);
+        }
+        
+        .price-display {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .btn-order {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-order:hover {
+            transform: scale(1.02);
+        }
+        
+        .btn-order:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Testimonials */
+        .testimonials-section {
+            padding: 50px 20px;
+            background: #f8f9fa;
+        }
+        
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .testimonial-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .testimonial-avatar {
+            font-size: 50px;
+            text-align: center;
+        }
+        
+        .testimonial-name {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .testimonial-role {
+            font-size: 12px;
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .testimonial-stars {
+            text-align: center;
+            color: #ffa502;
+            margin-bottom: 15px;
+        }
+        
+        .testimonial-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        /* Footer */
+        .footer {
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .telegram-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #0088cc;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        
+        .telegram-btn:hover {
+            background: #006699;
+            transform: scale(1.05);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .navbar { flex-direction: column; gap: 10px; }
+            .nav-links a { margin: 0 10px; }
+            .products-grid { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            color: #667eea;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🔥 ALSTOREE <span>| AutoLike</span></div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#products">Layanan</a>
+            <a href="#order">Order</a>
+            <a href="#testimonials">Testimoni</a>
+            {% if session.username %}
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn-login">Logout</a>
+            {% else %}
+                <a href="/login" class="btn-login">Login</a>
+                <a href="/register" class="btn-login">Daftar</a>
+            {% endif %}
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>🚀 Tingkatkan Social Media Anda!</h1>
+        <p>Followers, Likes, Comments, Views - Semua kebutuhan sosial media ada di sini!</p>
+        <p>✅ Fast Delivery ✅ Aman ✅ Harga Terjangkau</p>
+    </section>
+    
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <div class="section-header">
+            <h2>📱 LAYANAN KAMI</h2>
+            <p>Pilih layanan yang sesuai dengan kebutuhan Anda</p>
+        </div>
+        <div class="products-grid">
+            <div class="product-card" onclick="selectService('follower_ig')">
+                <div class="product-icon">👥</div>
+                <div class="product-title">Follower Instagram</div>
+                <div class="product-price">Rp100 <small>/follower</small></div>
+                <div class="product-badge badge-populer">POPULER</div>
+            </div>
+            <div class="product-card" onclick="selectService('like_ig')">
+                <div class="product-icon">❤️</div>
+                <div class="product-title">Like Instagram</div>
+                <div class="product-price">Rp50 <small>/like</small></div>
+                <div class="product-badge badge-hot">HOT</div>
+            </div>
+            <div class="product-card" onclick="selectService('comment_ig')">
+                <div class="product-icon">💬</div>
+                <div class="product-title">Comment Instagram</div>
+                <div class="product-price">Rp1.500 <small>/comment</small></div>
+                <div class="product-badge badge-best">BEST SELLER</div>
+            </div>
+            <div class="product-card" onclick="selectService('follower_tiktok')">
+                <div class="product-icon">🎵</div>
+                <div class="product-title">Follower TikTok</div>
+                <div class="product-price">Rp150 <small>/follower</small></div>
+                <div class="product-badge badge-new">NEW</div>
+            </div>
+            <div class="product-card" onclick="selectService('like_tiktok')">
+                <div class="product-icon">💖</div>
+                <div class="product-title">Like TikTok</div>
+                <div class="product-price">Rp50 <small>/like</small></div>
+                <div class="product-badge badge-promo">PROMO</div>
+            </div>
+            <div class="product-card" onclick="selectService('view_yt')">
+                <div class="product-icon">📺</div>
+                <div class="product-title">View YouTube</div>
+                <div class="product-price">Rp10 <small>/view</small></div>
+                <div class="product-badge badge-populer">MURAH</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Order Form -->
+    <section class="order-section" id="order">
+        <div class="order-container">
+            <h2>📝 BUAT PESANAN</h2>
+            
+            <div id="alert" class="alert"></div>
+            
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>🎯 Pilih Layanan</label>
+                    <select id="service" name="service" required>
+                        <option value="">-- Pilih Layanan --</option>
+                        <option value="follower_ig">📈 Follower Instagram (Rp100/follow)</option>
+                        <option value="like_ig">❤️ Like Instagram (Rp50/like)</option>
+                        <option value="comment_ig">💬 Comment Instagram (Rp1.500/comment)</option>
+                        <option value="follower_tiktok">🎵 Follower TikTok (Rp150/follow)</option>
+                        <option value="like_tiktok">💖 Like TikTok (Rp50/like)</option>
+                        <option value="view_yt">📺 View YouTube (Rp10/view)</option>
+                        <option value="nokos_wa">📱 Nokos WhatsApp</option>
+                        <option value="nokos_tg">✈️ Nokos Telegram</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="countryGroup" style="display: none;">
+                    <label>🌍 Pilih Negara</label>
+                    <select id="country" name="country">
+                        <option value="ID">🇮🇩 Indonesia (Rp4.000)</option>
+                        <option value="MY">🇲🇾 Malaysia (Rp5.000)</option>
+                        <option value="SG">🇸🇬 Singapore (Rp8.000)</option>
+                        <option value="TH">🇹🇭 Thailand (Rp5.000)</option>
+                        <option value="US">🇺🇸 United States (Rp15.000)</option>
+                        <option value="GB">🇬🇧 United Kingdom (Rp15.000)</option>
+                        <option value="JP">🇯🇵 Japan (Rp20.000)</option>
+                        <option value="KR">🇰🇷 South Korea (Rp20.000)</option>
+                        <option value="AU">🇦🇺 Australia (Rp12.000)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>📌 Target</label>
+                    <input type="text" id="target" name="target" placeholder="Username Instagram / URL TikTok / Link Post" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔢 Jumlah</label>
+                    <input type="number" id="quantity" name="quantity" placeholder="Masukkan jumlah" min="1" required>
+                </div>
+                
+                <div class="price-display" id="priceDisplay">
+                    Total: Rp0
+                </div>
+                
+                <button type="submit" class="btn-order" id="submitBtn">🚀 PESAN SEKARANG</button>
+                <div id="loading" class="loading">⏳ Memproses pesanan...</div>
+            </form>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <p>💡 Butuh bantuan? <a href="https://t.me/KINGVENDORRR404" target="_blank" style="color: #667eea;">Hubungi Admin</a></p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="testimonials-section" id="testimonials">
+        <div class="section-header">
+            <h2>💬 APA KATA MEREKA?</h2>
+            <p>1000+ pelanggan puas dengan layanan kami</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👨</div>
+                <div class="testimonial-name">Andi Setiawan</div>
+                <div class="testimonial-role">Content Creator</div>
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <div class="testimonial-text">"Followers langsung masuk 30 menit setelah order! Kualitas bagus, gak ada yang ilang. Makasih Alstoree!"</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👩</div>
+                <div class="testimonial-name">Siti Nurhaliza</div>
+                <div class="testimonial-role">Online Shop Owner</div>
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <div class="testimonial-text">"Toko saya jadi lebih dipercaya pembeli. Harganya murah, next order lagi pasti!"</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👨‍💻</div>
+                <div class="testimonial-name">Budi Santoso</div>
+                <div class="testimonial-role">Selebgram</div>
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <div class="testimonial-text">"Prosesnya cepet banget! Recommended banget deh buat yang mau ningkatin engagement."</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🔥 ALSTOREE - Auto Like & Follower Terpercaya</p>
+        <p>Fast • Aman • Trusted</p>
+        <a href="https://t.me/KINGVENDORRR404" target="_blank" class="telegram-btn">
+            📢 Gabung Channel Telegram Kami
+        </a>
+        <p style="margin-top: 20px;">© 2025 Alstoree. All rights reserved. | BY @KINGVENDOR404</p>
+    </footer>
+    
+    <script>
+        // Harga produk
+        const prices = {
+            'follower_ig': 100,
+            'like_ig': 50,
+            'comment_ig': 1500,
+            'follower_tiktok': 150,
+            'like_tiktok': 50,
+            'view_yt': 10
+        };
+        
+        const nokosPrices = {
+            'ID': 4000, 'MY': 5000, 'SG': 8000, 'TH': 5000,
+            'US': 15000, 'GB': 15000, 'JP': 20000, 'KR': 20000, 'AU': 12000
+        };
+        
+        const countries = {
+            'ID': 'Indonesia', 'MY': 'Malaysia', 'SG': 'Singapore', 'TH': 'Thailand',
+            'US': 'United States', 'GB': 'United Kingdom', 'JP': 'Japan', 'KR': 'South Korea', 'AU': 'Australia'
+        };
+        
+        // Update price when service or quantity changes
+        function updatePrice() {
+            const service = document.getElementById('service').value;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const country = document.getElementById('country').value;
+            let total = 0;
+            
+            if (service === 'nokos_wa' || service === 'nokos_tg') {
+                if (quantity > 0 && country) {
+                    total = nokosPrices[country] * quantity;
+                    document.getElementById('priceDisplay').innerHTML = `Total: Rp${total.toLocaleString('id-ID')} (${countries[country]})`;
+                } else {
+                    document.getElementById('priceDisplay').innerHTML = 'Total: Rp0';
+                }
+            } else if (prices[service]) {
+                total = prices[service] * quantity;
+                document.getElementById('priceDisplay').innerHTML = `Total: Rp${total.toLocaleString('id-ID')}`;
+            } else {
+                document.getElementById('priceDisplay').innerHTML = 'Total: Rp0';
+            }
+        }
+        
+        // Show/hide country selector for nokos
+        function toggleCountrySelector() {
+            const service = document.getElementById('service').value;
+            const countryGroup = document.getElementById('countryGroup');
+            const targetLabel = document.querySelector('#target').previousElementSibling;
+            
+            if (service === 'nokos_wa' || service === 'nokos_tg') {
+                countryGroup.style.display = 'block';
+                targetLabel.innerHTML = '📌 Jumlah Nomor';
+                document.getElementById('target').placeholder = 'Jumlah nomor yang dibutuhkan';
+            } else {
+                countryGroup.style.display = 'none';
+                targetLabel.innerHTML = '📌 Target';
+                document.getElementById('target').placeholder = 'Username Instagram / URL TikTok / Link Post';
+            }
+            updatePrice();
+        }
+        
+        // Select service from product card
+        function selectService(service) {
+            document.getElementById('service').value = service;
+            toggleCountrySelector();
+            document.getElementById('service').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Submit order
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const service = document.getElementById('service').value;
+            const target = document.getElementById('target').value;
+            const quantity = document.getElementById('quantity').value;
+            const country = document.getElementById('country').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const alertDiv = document.getElementById('alert');
+            
+            if (!service || !target || !quantity) {
+                showAlert('Silakan lengkapi semua data!', 'error');
+                return;
+            }
+            
+            if (quantity < 1) {
+                showAlert('Jumlah minimal 1!', 'error');
+                return;
+            }
+            
+            // Validasi login
+            {% if not session.username %}
+                showAlert('Silakan login terlebih dahulu!', 'error');
+                setTimeout(() => { window.location.href = '/login'; }, 2000);
+                return;
+            {% endif %}
+            
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            let url = '';
+            let formData = new FormData();
+            
+            if (service === 'nokos_wa' || service === 'nokos_tg') {
+                url = '/order/nokos';
+                formData.append('country', country);
+                formData.append('quantity', quantity);
+            } else {
+                url = '/order/smm';
+                formData.append('service', service);
+                formData.append('target', target);
+                formData.append('quantity', quantity);
+            }
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    document.getElementById('orderForm').reset();
+                    document.getElementById('priceDisplay').innerHTML = 'Total: Rp0';
+                    
+                    if (data.order_id && data.phone_number) {
+                        showAlert(`📱 Nomor: ${data.phone_number}\n🆔 Order ID: ${data.order_id}\n⏳ Tunggu OTP...`, 'success');
+                    }
+                } else {
+                    showAlert(data.error || 'Gagal memproses pesanan!', 'error');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan! Silakan coba lagi.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Event listeners
+        document.getElementById('service').addEventListener('change', toggleCountrySelector);
+        document.getElementById('quantity').addEventListener('input', updatePrice);
+        document.getElementById('country').addEventListener('change', updatePrice);
+        
+        // Initial setup
+        toggleCountrySelector();
+    </script>
+</body>
+</html>

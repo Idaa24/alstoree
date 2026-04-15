@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ALSTOREE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100%;
+            background: #16213e;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 20px;
+        }
+        
+        .logo span {
+            color: #ff6b6b;
+        }
+        
+        .menu-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .menu-item:hover {
+            background: #0f3460;
+        }
+        
+        .menu-item.active {
+            background: #667eea;
+        }
+        
+        .menu-item i {
+            margin-right: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: #16213e;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            padding: 8px 20px;
+            border-radius: 20px;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #ff6b6b;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        .table-container h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        
+        th {
+            background: #0f3460;
+            color: #667eea;
+        }
+        
+        tr:hover {
+            background: #0f3460;
+        }
+        
+        .status-pending {
+            color: #ffa502;
+        }
+        
+        .status-completed {
+            color: #2ed573;
+        }
+        
+        .status-failed {
+            color: #ff4757;
+        }
+        
+        .status-processing {
+            color: #1e90ff;
+        }
+        
+        /* Buttons */
+        .btn-topup {
+            background: #2ed573;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .btn-topup:hover {
+            background: #26c065;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background: #0f3460;
+            color: white;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .btn-save {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-cancel {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🔥 ALSTOREE <span>| ADMIN</span></div>
+        <div class="menu-item active" onclick="showTab('dashboard')">
+            <i>📊</i> Dashboard
+        </div>
+        <div class="menu-item" onclick="showTab('users')">
+            <i>👥</i> Users
+        </div>
+        <div class="menu-item" onclick="showTab('orders')">
+            <i>📦</i> Orders
+        </div>
+        <div class="menu-item" onclick="showTab('nokos')">
+            <i>📱</i> Nokos Orders
+        </div>
+        <div class="menu-item" onclick="showTab('api')">
+            <i>🔌</i> API Status
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>Admin Panel</h1>
+            <a href="/logout" class="logout-btn">🚪 Logout</a>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <div class="value">{{ users|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <div class="value">{{ orders|length + nokos_orders|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Orders</h3>
+                    <div class="value">
+                        {% set pending = 0 %}
+                        {% for order in orders %}
+                            {% if order[8] == 'pending' %}{% set pending = pending + 1 %}{% endif %}
+                        {% endfor %}
+                        {% for nokos in nokos_orders %}
+                            {% if nokos[7] == 'pending' %}{% set pending = pending + 1 %}{% endif %}
+                        {% endfor %}
+                        {{ pending }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>API OTP Balance</h3>
+                    <div class="value">Rp{{ otp_balance|default(0)|int }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>API SMM Balance</h3>
+                    <div class="value">Rp{{ smm_balance|default(0)|int }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Users Tab -->
+        <div id="users" class="tab-content">
+            <div class="table-container">
+                <h2>👥 Daftar User</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Saldo</th>
+                            <th>Bergabung</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user[0] }}</td>
+                            <td>{{ user[1] }}</td>
+                            <td>{{ user[2] }}</td>
+                            <td>Rp{{ user[4]|default(0)|int }}</td>
+                            <td>{{ user[5] }}</td>
+                            <td>
+                                <button class="btn-topup" onclick="showTopupModal({{ user[0] }}, '{{ user[1] }}')">Topup</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Orders Tab -->
+        <div id="orders" class="tab-content">
+            <div class="table-container">
+                <h2>📦 SMM Orders</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>User ID</th>
+                            <th>Service</th>
+                            <th>Target</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order[1] }}</td>
+                            <td>{{ order[2] }}</td>
+                            <td>{{ order[3] }}</td>
+                            <td>{{ order[4][:30] }}</td>
+                            <td>{{ order[5] }}</td>
+                            <td>Rp{{ order[6] }}</td>
+                            <td class="status-{{ order[7] }}">{{ order[7] }}</td>
+                            <td>{{ order[9] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Nokos Orders Tab -->
+        <div id="nokos" class="tab-content">
+            <div class="table-container">
+                <h2>📱 Nokos Orders (OTP)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>User ID</th>
+                            <th>Country</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Phone</th>
+                            <th>OTP</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nokos in nokos_orders %}
+                        <tr>
+                            <td>{{ nokos[1] }}</td>
+                            <td>{{ nokos[2] }}</td>
+                            <td>{{ nokos[3] }}</td>
+                            <td>{{ nokos[4] }}</td>
+                            <td>Rp{{ nokos[5] }}</td>
+                            <td>{{ nokos[8]|default('-') }}</td>
+                            <td>{{ nokos[9]|default('-') }}</td>
+                            <td class="status-{{ nokos[7] }}">{{ nokos[7] }}</td>
+                            <td>{{ nokos[10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- API Status Tab -->
+        <div id="api" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>API Jasa OTP (Ditznesia)</h3>
+                    <div class="value">✅ {{ 'Connected' if otp_balance > 0 else 'Check Key' }}</div>
+                    <p>Saldo: Rp{{ otp_balance|default(0)|int }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>API SMM Panel</h3>
+                    <div class="value">✅ Connected</div>
+                    <p>Saldo: Rp{{ smm_balance|default(0)|int }}</p>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <h2>🔧 Konfigurasi API</h2>
+                <table>
+                    <tr><th>Parameter</th><th>Value</th></tr>
+                    <tr><td>OTP API Key</td><td><code>{{ otp_api_key|default('4a9583dde6407f13e74cb0ac00856526')[:20] }}...</code></td></tr>
+                    <tr><td>SMM API Key</td><td><code>fd1c50e1cee0fca3bf9899e491a34f060f86df521f1f1973644859d3b84f7091[:20]...</code></td></tr>
+                    <tr><td>SMM Secret Key</td><td><code>83547a796bd9f5898d09238ac838adc2fa87fe8e070d2249c6105a8c7963e19b[:20]...</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Topup Modal -->
+    <div id="topupModal" class="modal">
+        <div class="modal-content">
+            <h3>💰 Topup Saldo</h3>
+            <p>User: <span id="topupUsername"></span></p>
+            <input type="number" id="topupAmount" placeholder="Jumlah topup (Rp)">
+            <input type="hidden" id="topupUserId">
+            <div class="modal-buttons">
+                <button class="btn-save" onclick="confirmTopup()">Topup</button>
+                <button class="btn-cancel" onclick="closeTopupModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            // Add active class to clicked menu
+            event.target.closest('.menu-item').classList.add('active');
+        }
+        
+        let currentUserId = null;
+        
+        function showTopupModal(userId, username) {
+            currentUserId = userId;
+            document.getElementById('topupUsername').innerText = username;
+            document.getElementById('topupUserId').value = userId;
+            document.getElementById('topupAmount').value = '';
+            document.getElementById('topupModal').style.display = 'flex';
+        }
+        
+        function closeTopupModal() {
+            document.getElementById('topupModal').style.display = 'none';
+            currentUserId = null;
+        }
+        
+        async function confirmTopup() {
+            const amount = document.getElementById('topupAmount').value;
+            const userId = document.getElementById('topupUserId').value;
+            
+            if (!amount || amount <= 0) {
+                alert('Masukkan jumlah topup yang valid!');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('user_id', userId);
+            formData.append('amount', amount);
+            
+            try {
+                const response = await fetch('/topup', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Topup berhasil!');
+                    location.reload();
+                } else {
+                    alert('Topup gagal!');
+                }
+            } catch (error) {
+                alert('Terjadi kesalahan!');
+            }
+        }
+    </script>
+</body>
+</html>
